@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Автомийка · вул. Фабрична, 1 · Луцьк</title>
+<meta name="description" content="Автомийка та детейлінг у Луцьку, вул. Фабрична, 1. Миття кузова, комплекс, хімчистка салону, віск. Онлайн-запис на зручний час.">
+<meta property="og:title" content="Автомийка · вул. Фабрична, 1 · Луцьк">
+<meta property="og:description" content="Чистий авто без черг і нервів. Онлайн-запис на мийку та детейлінг у Луцьку.">
+<meta property="og:image" content="assets/og.jpg">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307090d'/%3E%3Cpath d='M12 38h40l-4-12a6 6 0 0 0-6-4H22a6 6 0 0 0-6 4z' fill='%2327d3ff'/%3E%3Ccircle cx='21' cy='42' r='5' fill='%237c5cff'/%3E%3Ccircle cx='43' cy='42' r='5' fill='%237c5cff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#07090d;--card:#10141b;--line:#1e2530;--tx:#e8edf5;--mu:#8a96a8;--ac:#27d3ff;--ac2:#7c5cff;--ok:#4ade80;--er:#f87171}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;line-height:1.15;letter-spacing:-.02em}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.w{max-width:1120px;margin:auto;padding:0 20px}
+section{padding:72px 0;scroll-margin-top:70px}
+h2{font-size:clamp(26px,4vw,38px);margin-bottom:12px}
+.sub{color:var(--mu);max-width:560px;margin-bottom:32px}
+.eyebrow{display:inline-block;font:600 12px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ac);margin-bottom:12px}
+
+/* nav */
+nav{position:sticky;top:0;background:#07090dd9;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);z-index:20}
+nav .w{display:flex;justify-content:space-between;align-items:center;gap:18px;height:66px}
+.logo{font:800 17px Unbounded,sans-serif;white-space:nowrap}
+.logo b{color:var(--ac)}
+.nlinks{display:flex;gap:26px;font-size:14px;color:var(--mu)}
+.nlinks a:hover{color:var(--tx)}
+.navright{display:flex;align-items:center;gap:14px}
+.tel{font-weight:600;font-size:14px;white-space:nowrap}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#031018;font-weight:600;border:0;border-radius:12px;padding:13px 24px;cursor:pointer;font:600 15px Inter,sans-serif;transition:transform .18s,box-shadow .18s,opacity .18s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 30px #27d3ff33}
+.btn.g{background:none;color:var(--tx);border:1px solid var(--line)}
+.btn.g:hover{border-color:var(--ac);box-shadow:none}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:8px}
+
+/* hero */
+.hero{position:relative;padding:0;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.hero-bg img{width:100%;height:100%;object-fit:cover;object-position:center;opacity:.5;filter:saturate(1.1)}
+.hero-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#07090df2 0%,#07090dcc 45%,#07090d33 100%),radial-gradient(700px 400px at 85% 10%,#27d3ff2e,transparent),radial-gradient(600px 400px at 20% 90%,#7c5cff26,transparent)}
+.hero .w{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;align-items:center;padding-top:86px;padding-bottom:86px}
+.hero h1{font-size:clamp(34px,5.6vw,60px);max-width:640px}
+.hero h1 span{background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mu);max-width:500px;margin:20px 0 30px;font-size:17px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px}
+.hero-badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#0b0f1580;border-radius:99px;padding:7px 13px;font-size:13px;color:var(--mu)}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--ac);box-shadow:0 0 10px var(--ac)}
+.hero-shot{position:relative;border-radius:22px;overflow:hidden;border:1px solid #ffffff1f;box-shadow:0 30px 80px #0009;transform:rotate(1.2deg)}
+.hero-shot img{width:100%;height:100%;aspect-ratio:4/3.4;object-fit:cover}
+.hero-shot:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#07090dd9)}
+.hero-shot .tag{position:absolute;left:16px;bottom:16px;right:16px;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:#dbe6f5}
+.hero-shot .tag b{font:800 15px Unbounded,sans-serif}
+
+/* stats */
+.stats{border-bottom:1px solid var(--line);background:#0a0d12}
+.stats .w{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:26px 20px}
+.stat b{display:block;font:800 clamp(20px,3vw,28px) Unbounded,sans-serif;color:var(--ac)}
+.stat span{font-size:13px;color:var(--mu)}
+
+/* cards */
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card,form,.adm{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.svc{padding:0;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,border-color .2s}
+.svc:hover{transform:translateY(-3px);border-color:#2c3a4d}
+.svc img{width:100%;aspect-ratio:16/10;object-fit:cover}
+.svc .body{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
+.svc h3{font-size:17px}
+.svc p{color:var(--mu);font-size:14px;margin-top:6px}
+.svc .pr{color:var(--ac);font:800 20px Unbounded,sans-serif;margin-top:auto;padding-top:14px}
+.svc .pr small{font:500 12px Inter,sans-serif;color:var(--mu)}
+
+/* features */
+.feats{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.feat .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#27d3ff26,#7c5cff26);color:var(--ac);margin-bottom:12px;font-size:18px}
+.feat h3{font-size:15px}
+.feat p{color:var(--mu);font-size:13.5px;margin-top:5px}
+
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.gal a{position:relative;overflow:hidden;border-radius:14px;border:1px solid var(--line);cursor:zoom-in;aspect-ratio:4/3;background:#0b0f15}
+.gal img{width:100%;height:100%;object-fit:cover;transition:transform .5s,filter .5s;filter:saturate(1.05)}
+.gal a:hover img{transform:scale(1.06)}
+.gal a:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#07090dcc);pointer-events:none}
+.gal a span{position:absolute;left:14px;bottom:12px;z-index:2;font-size:13px;color:#dfe9f7}
+
+/* booking */
+.bookwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:24px;align-items:start}
+.bookside{position:sticky;top:90px;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+.bookside img{width:100%;aspect-ratio:4/3.2;object-fit:cover}
+.bookside .txt{padding:18px 20px;background:var(--card)}
+.bookside h3{font-size:16px}
+.bookside ul{list-style:none;padding:0;margin:12px 0 0;color:var(--mu);font-size:13.5px;display:grid;gap:7px}
+.bookside li:before{content:"✓";color:var(--ac);margin-right:8px}
+label{display:block;font-size:13px;color:var(--mu);margin:16px 0 6px}
+input,select{width:100%;background:#0b0f15;border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:12px;font:inherit}
+input:focus,select:focus{outline:none;border-color:var(--ac)}
+input[type=date]{color-scheme:dark}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slots button{background:#0b0f15;border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:9px 14px;cursor:pointer;font:inherit;transition:.15s}
+.slots button:hover:not(:disabled){border-color:var(--ac)}
+.slots button.on{background:var(--ac);color:#031018;border-color:var(--ac)}
+.slots button:disabled{opacity:.28;cursor:not-allowed;text-decoration:line-through}
+.two{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+.msg{margin-top:14px;font-size:14px}.ok{color:var(--ok)}.er{color:var(--er)}
+
+/* contacts */
+.ccard{display:flex;gap:14px;align-items:flex-start}
+.ccard .ic{flex:0 0 40px;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#27d3ff26,#7c5cff26);color:var(--ac)}
+.ccard h3{font-size:15px}
+.ccard p,.ccard a{color:var(--mu);font-size:14px;margin-top:4px}
+.ccard a:hover{color:var(--ac)}
+
+/* admin + footer */
+.ov{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:16px}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.st{padding:2px 10px;border-radius:99px;font-size:12px;background:#1e2530}
+.st.confirmed{background:#14532d}.st.cancelled{background:#4c1d1d}
+footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mu);font-size:14px}
+footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+.credits{flex:0 0 100%;font-size:12px;color:#6f7b8c;margin-top:2px}
+.credits summary{cursor:pointer;font-size:12.5px;color:#8a96a8}
+.credits p{margin-top:8px;max-width:920px;line-height:1.65}
+.credits a{text-decoration:underline;text-underline-offset:2px}
+.credits a:hover{color:var(--ac)}
+#admin{display:none;padding:48px 0;min-height:70vh}
+
+/* lightbox */
+#lb{position:fixed;inset:0;background:#04060ae6;backdrop-filter:blur(6px);display:none;place-items:center;z-index:50;padding:24px;cursor:zoom-out}
+#lb.on{display:grid}
+#lb img{max-width:min(1200px,96vw);max-height:88vh;border-radius:14px;border:1px solid #ffffff26;box-shadow:0 30px 80px #000}
+#lb button{position:absolute;top:18px;right:22px;background:#10141b;color:var(--tx);border:1px solid var(--line);border-radius:10px;width:40px;height:40px;font-size:18px;cursor:pointer}
+
+@media(max-width:900px){
+ .nlinks{display:none}
+ .hero .w{grid-template-columns:1fr;gap:34px;padding-top:56px;padding-bottom:56px}
+ .hero-shot{transform:none;max-width:560px}
+ .bookwrap{grid-template-columns:1fr}
+ .bookside{position:static;order:-1}
+ .gal{grid-template-columns:repeat(2,1fr)}
+ .stats .w{grid-template-columns:repeat(2,1fr);gap:20px}
+}
+@media(max-width:560px){
+ .two{grid-template-columns:1fr}
+ .tel{display:none}
+ .hero-shot .tag{font-size:12px}
+}
+</style></head><body>
+<nav><div class="w">
+  <a class="logo" href="#">АВТО<b>МИЙКА</b></a>
+  <div class="nlinks">
+    <a href="#services">Послуги</a>
+    <a href="#works">Роботи</a>
+    <a href="#book">Онлайн-запис</a>
+    <a href="#contacts">Контакти</a>
+  </div>
+  <div class="navright">
+    <a class="tel" href="tel:+380681636102">+380 68 163 6102</a>
+    <a class="btn sm" href="#book">Записатись</a>
+  </div>
+</div></nav>
+
+<div id="pub">
+<header class="hero">
+  <div class="hero-bg"><img src="assets/hero.jpg" alt="Авто в піні на мийці" fetchpriority="high"></div>
+  <div class="w">
+    <div>
+      <span class="eyebrow">Луцьк · вул. Фабрична, 1</span>
+      <h1>Чистий авто — <span>без черг і нервів</span></h1>
+      <p>Автомийка та детейлінг у Луцьку. Запишіться онлайн на зручний час — бокс буде готовий, а ми подбаємо про результат.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#book">Записатись онлайн</a>
+        <a class="btn g" href="tel:+380681636102">Подзвонити</a>
+      </div>
+      <div class="hero-badges">
+        <span class="pill"><i></i>Працюємо щодня 09:00–21:00</span>
+        <span class="pill"><i></i>2 бокси без очікування</span>
+        <span class="pill"><i></i>Онлайн-запис за 30 секунд</span>
+      </div>
+    </div>
+    <div class="hero-shot">
+      <img src="assets/hero-card.jpg" alt="Мийка авто під тиском" loading="lazy">
+      <div class="tag"><span>Мийка під тиском та безпечна хімія</span><b>від 250 ₴</b></div>
+    </div>
+  </div>
+</header>
+
+<div class="stats"><div class="w">
+  <div class="stat"><b>2</b><span>бокси одночасно</span></div>
+  <div class="stat"><b>12 год</b><span>працюємо щодня</span></div>
+  <div class="stat"><b>4</b><span>формати мийки</span></div>
+  <div class="stat"><b>0</b><span>черг завдяки запису</span></div>
+</div></div>
+
+<section id="services"><div class="w">
+  <span class="eyebrow">Послуги</span>
+  <h2>Оберіть свій формат чистоти</h2>
+  <p class="sub">Від швидкого експресу до глибокої хімчистки салону. Ціни — «від», точну вартість підтвердимо на місці.</p>
+  <div class="grid" id="sv"></div>
+</div></section>
+
+<section id="works" style="padding-top:0"><div class="w">
+  <span class="eyebrow">Наші роботи</span>
+  <h2>Результат, який видно</h2>
+  <p class="sub">Кузов, салон, диски — усе в одному місці. Натисніть на фото, щоб роздивитись ближче.</p>
+  <div class="gal">
+    <a href="assets/gallery-1.jpg" data-lb><img src="assets/gallery-1.jpg" alt="Детейлінг у студії" loading="lazy"><span>Детейлінг у студії</span></a>
+    <a href="assets/gallery-2.jpg" data-lb><img src="assets/gallery-2.jpg" alt="Мийка під тиском" loading="lazy"><span>Мийка під тиском</span></a>
+    <a href="assets/gallery-3.jpg" data-lb><img src="assets/gallery-3.jpg" alt="Ручна мийка кузова" loading="lazy"><span>Ручна мийка кузова</span></a>
+    <a href="assets/gallery-4.jpg" data-lb><img src="assets/gallery-4.jpg" alt="Прибирання салону" loading="lazy"><span>Прибирання салону</span></a>
+    <a href="assets/gallery-5.jpg" data-lb><img src="assets/gallery-5.jpg" alt="Витирання кузова" loading="lazy"><span>Сушіння та витирання</span></a>
+    <a href="assets/gallery-6.jpg" data-lb><img src="assets/gallery-6.jpg" alt="Бокси автомийки" loading="lazy"><span>Наші бокси</span></a>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="w">
+  <div class="feats">
+    <div class="feat"><div class="ic">◷</div><h3>Точно за часом</h3><p>Запис на конкретну годину — приїжджаєте і одразу заїжджаєте в бокс.</p></div>
+    <div class="feat"><div class="ic">✦</div><h3>Безпечна хімія</h3><p>Засоби, що не шкодять лакофарбовому покриттю та пластику.</p></div>
+    <div class="feat"><div class="ic">◈</div><h3>Ручна робота</h3><p>Жодних жорстких щіток — тільки рукавиці, піна та мікрофібра.</p></div>
+    <div class="feat"><div class="ic">☎</div><h3>На зв’язку</h3><p>Підтвердимо запис дзвінком і підкажемо, скільки триватиме робота.</p></div>
+  </div>
+</div></section>
+
+<section id="book" style="background:#0a0d12;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="w">
+  <span class="eyebrow">Онлайн-запис</span>
+  <h2>Забронюйте час</h2>
+  <p class="sub">Оберіть послугу, дату та вільний слот. Це займе пів хвилини.</p>
+  <div class="bookwrap">
+    <form id="bf">
+      <label>Послуга</label><select id="svc"></select>
+      <label>Дата</label><input type="date" id="dt" required>
+      <label>Час</label><div class="slots" id="sl"></div>
+      <div class="two"><div><label>Ім’я</label><input id="nm" autocomplete="name" required></div>
+      <div><label>Телефон</label><input id="ph" type="tel" autocomplete="tel" placeholder="+380…" required></div></div>
+      <p class="msg" id="msg"></p>
+      <button class="btn" style="margin-top:16px">Підтвердити запис</button>
+    </form>
+    <aside class="bookside">
+      <img src="assets/work-3.jpg" alt="Детейлінг салону" loading="lazy">
+      <div class="txt">
+        <h3>Що вас чекає</h3>
+        <ul>
+          <li>Вільний бокс на обраний час</li>
+          <li>Перевірка авто перед початком</li>
+          <li>Дзвінок-підтвердження від нас</li>
+          <li>Оплата після виконаної роботи</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div></section>
+
+<section id="contacts"><div class="w">
+  <span class="eyebrow">Контакти</span>
+  <h2>Заїжджайте</h2>
+  <div class="grid" style="margin-top:26px">
+    <div class="card ccard"><div class="ic">⌖</div><div><h3>Адреса</h3><p>вул. Фабрична, 1, Луцьк</p><p><a href="https://www.google.com/maps/search/?api=1&query=Fabrychna+St+1+Lutsk" target="_blank" rel="noopener" style="color:var(--ac)">Відкрити на карті →</a></p></div></div>
+    <div class="card ccard"><div class="ic">☎</div><div><h3>Телефон</h3><p><a href="tel:+380681636102">+380 68 163 6102</a></p></div></div>
+    <div class="card ccard"><div class="ic">◷</div><div><h3>Графік</h3><p>Щодня 09:00 – 21:00</p></div></div>
+  </div>
+</div></section>
+</div>
+
+<main id="admin"><div class="w"><div class="adm" id="ab"></div></div></main>
+<footer><div class="w"><span>© Автомийка, Луцьк · вул. Фабрична, 1</span><span><a href="tel:+380681636102">+380 68 163 6102</a> · <a href="#admin">Вхід для персоналу</a></span>
+<details class="credits"><summary>Фото та ліцензії</summary>
+<p>Фото: <a href="https://commons.wikimedia.org/wiki/File:Detailerzy_przy_Mustangu.jpg" target="_blank" rel="noopener">Detailerzy przy Mustangu</a> — Caroseria, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:Lucidatura_Veicolo_Auto_Detailing.jpg" target="_blank" rel="noopener">Lucidatura Veicolo</a> — Harrycapta, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:Cleaning_interior.jpg" target="_blank" rel="noopener">Cleaning interior</a> — Juanacosta84, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:Auto_wash_interior.jpg" target="_blank" rel="noopener">Auto wash interior</a> — CurranH, public domain; решта — Rawpixel, CC0. Фото змінені (кадрування, стиснення).</p>
+</details></div></footer>
+
+<div id="lb"><button type="button" aria-label="Закрити">✕</button><img alt="Перегляд фото"></div>
+
+<script>
+/* ===== НАЛАШТУВАННЯ — міняти тільки тут ===== */
+const C={
+  open:9, close:21,          // години роботи
+  boxes:2,                   // скільки авто можна мити одночасно (кількість боксів)
+  SB_URL:'', SB_KEY:'',      // дані Supabase (порожньо = демо-режим у браузері)
+  services:[                 // [назва, опис, ціна від, фото] — ЦІНИ ПРИКЛАДНІ, замініть на реальні
+    ['Експрес-мийка кузова','Піна, ополіскування, сушка',250,'assets/work-1.jpg'],
+    ['Комплекс','Кузов + салон: пилосос, килимки, скло',450,'assets/work-2.jpg'],
+    ['Хімчистка салону','Глибоке очищення тканини та шкіри',1800,'assets/work-3.jpg'],
+    ['Віск і блиск','Захисне покриття кузова',350,'assets/work-4.jpg']]
+};
+/* ============================================ */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sb=(C.SB_URL&&window.supabase)?supabase.createClient(C.SB_URL,C.SB_KEY):null;
+const LS='wash_bookings';
+const ls=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}};
+const lsSave=a=>{try{localStorage.setItem(LS,JSON.stringify(a))}catch(e){}};
+const API={
+  async taken(d){if(sb){const r=await sb.rpc('taken_slots',{d});return r.data||[]}return ls().filter(b=>b.date===d&&b.status!=='cancelled').map(b=>b.time)},
+  async add(b){if(sb){const r=await sb.from('bookings').insert(b);if(r.error)throw r.error}else{const a=ls();a.push({...b,id:Date.now(),status:'new'});lsSave(a)}},
+  async list(){if(sb){const r=await sb.from('bookings').select('*').order('date').order('time');return r.data||[]}return ls().sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time))},
+  async upd(id,s){if(sb)await sb.from('bookings').update({status:s}).eq('id',id);else lsSave(ls().map(b=>b.id==id?{...b,status:s}:b))},
+  async del(id){if(sb)await sb.from('bookings').delete().eq('id',id);else lsSave(ls().filter(b=>b.id!=id))}
+};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const sel=$('#svc'),dt=$('#dt');let slot='';
+C.services.forEach(s=>{
+  $('#sv').insertAdjacentHTML('beforeend',`<article class="card svc"><img src="${esc(s[3])}" alt="${esc(s[0])}" loading="lazy"><div class="body"><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p><div class="pr">від ${s[2]} ₴ <small>· ${Math.ceil((s[2]/250)*30)} хв</small></div></div></article>`);
+  sel.add(new Option(s[0]+' — від '+s[2]+' ₴',s[0]));
+});
+const today=new Date(),mx=new Date();mx.setDate(mx.getDate()+30);
+dt.min=iso(today);dt.max=iso(mx);dt.value=dt.min;
+async function slots(){
+  slot='';const box=$('#sl');box.textContent='…';
+  const t=await API.taken(dt.value),now=new Date(),isToday=dt.value===iso(now);box.innerHTML='';
+  for(let h=C.open;h<C.close;h++){
+    const tm=String(h).padStart(2,'0')+':00',b=document.createElement('button');
+    b.type='button';b.textContent=tm;
+    b.disabled=t.filter(x=>x===tm).length>=C.boxes||(isToday&&h<=now.getHours());
+    b.onclick=()=>{slot=tm;box.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')};
+    box.append(b);
+  }
+}
+dt.onchange=slots;slots();
+$('#bf').onsubmit=async e=>{
+  e.preventDefault();const m=$('#msg'),name=$('#nm').value.trim(),phone=$('#ph').value.trim();
+  const bad=t=>{m.className='msg er';m.textContent=t};
+  if(!slot)return bad('Оберіть час запису');
+  if(name.length<2||phone.replace(/\D/g,'').length<10)return bad('Перевірте ім’я та телефон');
+  try{
+    await API.add({service:sel.value,date:dt.value,time:slot,name,phone});
+    m.className='msg ok';m.textContent='Готово! Чекаємо вас '+dt.value+' о '+slot+'. Зателефонуємо для підтвердження.';
+    e.target.reset();dt.value=dt.min;slots();
+  }catch(err){bad('Не вдалося записатись. Зателефонуйте нам.')}
+};
+/* ===== Галерея / лайтбокс ===== */
+const lb=$('#lb');
+document.querySelectorAll('[data-lb]').forEach(a=>a.onclick=e=>{
+  e.preventDefault();lb.querySelector('img').src=a.getAttribute('href');lb.classList.add('on');
+});
+lb.onclick=()=>lb.classList.remove('on');
+addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
+/* ===== Адмінка ===== */
+function route(){const a=location.hash==='#admin';$('#admin').style.display=a?'block':'none';$('#pub').style.display=a?'none':'block';if(a)adm()}
+addEventListener('hashchange',route);route();
+async function adm(){
+  const box=$('#ab');
+  if(sb){const s=await sb.auth.getSession();if(!s.data.session)return login(box)}
+  else if(sessionStorage.getItem('a')!=='1')return login(box);
+  render(box);
+}
+function login(box){
+  box.innerHTML=`<h3>Вхід</h3>${sb?'<label>Email</label><input id="le" type="email">':''}<label>${sb?'Пароль':'Пароль (демо-режим: admin)'}</label><input id="lp" type="password"><p class="msg er" id="lm"></p><button class="btn" id="lb2" style="margin-top:12px">Увійти</button>`;
+  $('#lb2').onclick=async()=>{
+    const p=$('#lp').value;
+    if(sb){const r=await sb.auth.signInWithPassword({email:$('#le').value,password:p});if(r.error)return $('#lm').textContent='Невірні дані'}
+    else{if(p!=='admin')return $('#lm').textContent='Невірний пароль';sessionStorage.setItem('a','1')}
+    adm();
+  };
+}
+async function render(box){
+  const all=await API.list(),f=box.dataset.f||'',rows=all.filter(b=>!f||b.date===f);
+  const nw=all.filter(b=>b.status==='new').length,L={new:'нова',confirmed:'підтверджено',cancelled:'скасовано'};
+  box.innerHTML=`<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center"><h3>Записи · нових: ${nw}</h3><div><input type="date" id="fd" value="${esc(f)}" style="width:auto;display:inline-block"> <button class="btn g sm" id="lo">Вийти</button></div></div>
+  <div class="ov"><table><tr><th>Дата</th><th>Час</th><th>Послуга</th><th>Клієнт</th><th>Статус</th><th></th></tr>${
+  rows.map(b=>`<tr><td>${esc(b.date)}</td><td>${esc(b.time)}</td><td>${esc(b.service)}</td><td>${esc(b.name)}<br><a href="tel:${esc(b.phone)}" style="color:var(--ac)">${esc(b.phone)}</a></td><td><span class="st ${esc(b.status)}">${esc(L[b.status]||b.status)}</span></td><td style="white-space:nowrap"><button class="btn sm" data-a="confirmed" data-i="${esc(b.id)}">✓</button> <button class="btn g sm" data-a="cancelled" data-i="${esc(b.id)}">✕</button> <button class="btn g sm" data-a="del" data-i="${esc(b.id)}">🗑</button></td></tr>`).join('')||'<tr><td colspan="6">Записів немає</td></tr>'}</table></div>`;
+  $('#fd').onchange=e=>{box.dataset.f=e.target.value;render(box)};
+  $('#lo').onclick=async()=>{if(sb)await sb.auth.signOut();else sessionStorage.removeItem('a');adm()};
+  box.querySelectorAll('[data-a]').forEach(x=>x.onclick=async()=>{
+    if(x.dataset.a==='del'){if(!confirm('Видалити запис?'))return;await API.del(x.dataset.i)}else await API.upd(x.dataset.i,x.dataset.a);
+    render(box);
+  });
+}
+setInterval(()=>{if(location.hash==='#admin'&&$('#fd'))render($('#ab'))},30000);
+</script></body></html>
