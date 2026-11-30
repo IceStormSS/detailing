@@ -245,7 +245,7 @@ footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;ali
       <div class="two"><div><label>Ім’я</label><input id="nm" autocomplete="name" required></div>
       <div><label>Телефон</label><input id="ph" type="tel" autocomplete="tel" placeholder="+380…" required></div></div>
       <p class="msg" id="msg"></p>
-      <button class="btn" style="margin-top:16px">Підтвердити запис</button>
+      <button class="btn" id="bgo" style="margin-top:16px">Підтвердити запис</button>
     </form>
     <aside class="bookside">
       <img src="assets/work-3.jpg" alt="Детейлінг салону" loading="lazy">
@@ -286,7 +286,7 @@ footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;ali
 const C={
   open:9, close:21,          // години роботи
   boxes:2,                   // скільки авто можна мити одночасно (кількість боксів)
-  SB_URL:'', SB_KEY:'',      // дані Supabase (порожньо = демо-режим у браузері)
+  SB_URL:'', SB_KEY:'',      // Supabase: Project URL + anon/public key (див. README, supabase/schema.sql)
   services:[                 // [назва, опис, ціна від, фото] — ЦІНИ ПРИКЛАДНІ, замініть на реальні
     ['Експрес-мийка кузова','Піна, ополіскування, сушка',250,'assets/work-1.jpg'],
     ['Комплекс','Кузов + салон: пилосос, килимки, скло',450,'assets/work-2.jpg'],
@@ -301,11 +301,18 @@ const LS='wash_bookings';
 const ls=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}};
 const lsSave=a=>{try{localStorage.setItem(LS,JSON.stringify(a))}catch(e){}};
 const API={
-  async taken(d){if(sb){const r=await sb.rpc('taken_slots',{d});return r.data||[]}return ls().filter(b=>b.date===d&&b.status!=='cancelled').map(b=>b.time)},
+  async taken(d){
+    if(sb){
+      const r=await sb.rpc('taken_slots',{d});
+      if(r.error){console.warn('taken_slots:',r.error.message);return[]}
+      return r.data||[];
+    }
+    return ls().filter(b=>b.date===d&&b.status!=='cancelled').map(b=>b.time);
+  },
   async add(b){if(sb){const r=await sb.from('bookings').insert(b);if(r.error)throw r.error}else{const a=ls();a.push({...b,id:Date.now(),status:'new'});lsSave(a)}},
-  async list(){if(sb){const r=await sb.from('bookings').select('*').order('date').order('time');return r.data||[]}return ls().sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time))},
-  async upd(id,s){if(sb)await sb.from('bookings').update({status:s}).eq('id',id);else lsSave(ls().map(b=>b.id==id?{...b,status:s}:b))},
-  async del(id){if(sb)await sb.from('bookings').delete().eq('id',id);else lsSave(ls().filter(b=>b.id!=id))}
+  async list(){if(sb){const r=await sb.from('bookings').select('*').order('date').order('time');if(r.error)throw r.error;return r.data||[]}return ls().sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time))},
+  async upd(id,s){if(sb){const r=await sb.from('bookings').update({status:s}).eq('id',id);if(r.error)throw r.error}else lsSave(ls().map(b=>b.id==id?{...b,status:s}:b))},
+  async del(id){if(sb){const r=await sb.from('bookings').delete().eq('id',id);if(r.error)throw r.error}else lsSave(ls().filter(b=>b.id!=id))}
 };
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const sel=$('#svc'),dt=$('#dt');let slot='';
@@ -328,15 +335,19 @@ async function slots(){
 }
 dt.onchange=slots;slots();
 $('#bf').onsubmit=async e=>{
-  e.preventDefault();const m=$('#msg'),name=$('#nm').value.trim(),phone=$('#ph').value.trim();
+  e.preventDefault();const m=$('#msg'),name=$('#nm').value.trim(),phone=$('#ph').value.trim(),go=$('#bgo');
   const bad=t=>{m.className='msg er';m.textContent=t};
   if(!slot)return bad('Оберіть час запису');
   if(name.length<2||phone.replace(/\D/g,'').length<10)return bad('Перевірте ім’я та телефон');
+  go.disabled=true;go.textContent='Надсилаємо…';
   try{
     await API.add({service:sel.value,date:dt.value,time:slot,name,phone});
     m.className='msg ok';m.textContent='Готово! Чекаємо вас '+dt.value+' о '+slot+'. Зателефонуємо для підтвердження.';
     e.target.reset();dt.value=dt.min;slots();
-  }catch(err){bad('Не вдалося записатись. Зателефонуйте нам.')}
+  }catch(err){
+    console.warn('booking:',err);
+    bad(sb?'Не вдалося записатись. Можливо, час уже зайнятий — оновіть слоти.':'Не вдалося записатись. Зателефонуйте нам.');
+  }finally{go.disabled=false;go.textContent='Підтвердити запис'}
 };
 /* ===== Галерея / лайтбокс ===== */
 const lb=$('#lb');
@@ -352,13 +363,22 @@ async function adm(){
   const box=$('#ab');
   if(sb){const s=await sb.auth.getSession();if(!s.data.session)return login(box)}
   else if(sessionStorage.getItem('a')!=='1')return login(box);
-  render(box);
+  try{await render(box)}
+  catch(e){
+    box.innerHTML='<h3>Помилка завантаження</h3><p class="msg er">'+esc(e.message||e)+'</p><p class="msg"><a href="https://github.com/IceStormSS/detailing/blob/main/supabase/schema.sql" target="_blank" rel="noopener" style="color:var(--ac)">Перевірте, чи виконано SQL зі schema.sql у Supabase →</a></p>';
+  }
 }
 function login(box){
   box.innerHTML=`<h3>Вхід</h3>${sb?'<label>Email</label><input id="le" type="email">':''}<label>${sb?'Пароль':'Пароль (демо-режим: admin)'}</label><input id="lp" type="password"><p class="msg er" id="lm"></p><button class="btn" id="lb2" style="margin-top:12px">Увійти</button>`;
   $('#lb2').onclick=async()=>{
     const p=$('#lp').value;
-    if(sb){const r=await sb.auth.signInWithPassword({email:$('#le').value,password:p});if(r.error)return $('#lm').textContent='Невірні дані'}
+    if(sb){
+      const r=await sb.auth.signInWithPassword({email:$('#le').value.trim(),password:p});
+      if(r.error){
+        $('#lm').textContent=/confirm/i.test(r.error.message)?'Підтвердіть email у Supabase':'Невірний email або пароль';
+        return;
+      }
+    }
     else{if(p!=='admin')return $('#lm').textContent='Невірний пароль';sessionStorage.setItem('a','1')}
     adm();
   };
@@ -372,9 +392,11 @@ async function render(box){
   $('#fd').onchange=e=>{box.dataset.f=e.target.value;render(box)};
   $('#lo').onclick=async()=>{if(sb)await sb.auth.signOut();else sessionStorage.removeItem('a');adm()};
   box.querySelectorAll('[data-a]').forEach(x=>x.onclick=async()=>{
-    if(x.dataset.a==='del'){if(!confirm('Видалити запис?'))return;await API.del(x.dataset.i)}else await API.upd(x.dataset.i,x.dataset.a);
-    render(box);
+    try{
+      if(x.dataset.a==='del'){if(!confirm('Видалити запис?'))return;await API.del(x.dataset.i)}else await API.upd(x.dataset.i,x.dataset.a);
+      await render(box);
+    }catch(e){alert('Не вдалося оновити запис: '+(e.message||e))}
   });
 }
-setInterval(()=>{if(location.hash==='#admin'&&$('#fd'))render($('#ab'))},30000);
+setInterval(()=>{if(location.hash==='#admin'&&$('#fd'))render($('#ab')).catch(()=>{})},30000);
 </script></body></html>
