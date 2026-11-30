@@ -67,23 +67,26 @@ New project → назва, пароль бази, регіон (найближ�
 **Authentication → Sign In / Providers → Email → Allow new users to sign up — OFF**.
 Без цього будь-хто міг би зареєструватись і побачити заявки.
 
-#### 4. Вписати ключі в сайт
+#### 4. Ключі в сайті
 
-**Project Settings → API** (або кнопка **Connect**):
-
-- `Project URL` → у `SB_URL`;
-- `anon` / `public` key → у `SB_KEY`.
+Сайт уже підключений до проєкту Supabase, значення лежать у `index.html`:
 
 ```js
-SB_URL:'https://xxxxxxxx.supabase.co',
-SB_KEY:'eyJhbGciOi...',
+SB_URL:'https://iktcvdnqswnrnzxmuxjq.supabase.co',
+SB_KEY:'sb_publishable_...',
 ```
 
-Це публічний ключ для браузера — він і має бути у фронтенді.
-**`service_role` key ніколи не вставляйте в сайт.**
+**Project Settings → API Keys → Publishable key** — саме цей ключ (або старий `anon`)
+призначений для браузера, і він і має бути у фронтенді.
+**`secret` / `service_role` key ніколи не вставляйте в сайт** — він дає повний доступ до бази.
 
-Після цього заявки з сайту підуть у базу, а адмінка (`#admin`) попросить email і пароль.
-Якщо нічого не вписано — сайт працює в демо-режимі на `localStorage`.
+Якщо обидва поля порожні — сайт працює в демо-режимі на `localStorage` (без бази).
+
+#### Якщо база повертає «permission denied for table bookings»
+
+Значить, у таблиці немає прав для ролі `anon`: RLS-політики є, але Postgres відмовляє
+раніше. Виконайте в SQL Editor блок «Права на рівні таблиці» з `supabase/schema.sql`
+(`grant insert ... to anon`, `grant select, insert, update, delete ... to authenticated`).
 
 ### Адмінка
 

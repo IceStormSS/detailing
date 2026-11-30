@@ -51,6 +51,13 @@ create policy "staff can delete bookings"
   to authenticated
   using (true);
 
+-- ===== Права на рівні таблиці (RLS лишається головним обмежувачем) =====
+-- Без GRANT навіть дозволена політика не працює: Postgres відмовить раніше.
+revoke all on table public.bookings from anon;
+grant insert on table public.bookings to anon;
+grant select, insert, update, delete on table public.bookings to authenticated;
+grant usage, select on sequence public.bookings_id_seq to anon, authenticated;
+
 -- ===== Зайняті слоти без персональних даних =====
 -- Повертає лише час, тому відвідувачі бачать вільні/зайняті години,
 -- але не бачать імена й телефони.
