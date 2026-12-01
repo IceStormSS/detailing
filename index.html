@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
 <style>
 :root{--bg:#07090d;--card:#10141b;--line:#1e2530;--tx:#e8edf5;--mu:#8a96a8;--ac:#27d3ff;--ac2:#7c5cff;--ok:#4ade80;--er:#f87171}
 *{box-sizing:border-box;margin:0}
@@ -41,6 +41,13 @@ nav .w{display:flex;justify-content:space-between;align-items:center;gap:18px;he
 .btn.g{background:none;color:var(--tx);border:1px solid var(--line)}
 .btn.g:hover{border-color:var(--ac);box-shadow:none}
 .btn.sm{padding:7px 12px;font-size:13px;border-radius:8px}
+[hidden]{display:none!important}
+.btn.an{background:none;color:var(--ac);border:1px solid #27d3ff55}
+.btn.an:hover{border-color:var(--ac);box-shadow:none}
+.btn.an .bd{background:var(--ac);color:#031018;border-radius:999px;font:700 11px/1 Inter,sans-serif;padding:3px 6px;min-width:17px;text-align:center}
+.btn.an .bd:empty{display:none}
+.btn.an .an-g{display:none}
+@media(max-width:560px){.btn.an .an-l{display:none}.btn.an .an-g{display:inline}}
 
 /* hero */
 .hero{position:relative;padding:0;overflow:hidden;border-bottom:1px solid var(--line)}
@@ -167,6 +174,7 @@ footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;ali
   </div>
   <div class="navright">
     <a class="tel" href="tel:+380681636102">+380 68 163 6102</a>
+    <a class="btn sm an" href="#admin" id="navadm" title="Адмінка" aria-label="Адмінка" hidden><span class="an-g">⚙</span><span class="an-l">Адмінка</span> <span class="bd" id="nbd"></span></a>
     <a class="btn sm" href="#book">Записатись</a>
   </div>
 </div></nav>
@@ -274,7 +282,7 @@ footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;ali
 </div>
 
 <main id="admin"><div class="w"><div class="adm" id="ab"></div></div></main>
-<footer><div class="w"><span>© Автомийка, Луцьк · вул. Фабрична, 1</span><span><a href="tel:+380681636102">+380 68 163 6102</a> · <a href="#admin">Вхід для персоналу</a></span>
+<footer><div class="w"><span>© Автомийка, Луцьк · вул. Фабрична, 1</span><span><a href="tel:+380681636102">+380 68 163 6102</a> · <a href="#admin" id="ftadm" hidden>Вхід для персоналу</a></span>
 <details class="credits"><summary>Фото та ліцензії</summary>
 <p>Фото: <a href="https://commons.wikimedia.org/wiki/File:Detailerzy_przy_Mustangu.jpg" target="_blank" rel="noopener">Detailerzy przy Mustangu</a> — Caroseria, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:Lucidatura_Veicolo_Auto_Detailing.jpg" target="_blank" rel="noopener">Lucidatura Veicolo</a> — Harrycapta, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:Cleaning_interior.jpg" target="_blank" rel="noopener">Cleaning interior</a> — Juanacosta84, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:Auto_wash_interior.jpg" target="_blank" rel="noopener">Auto wash interior</a> — CurranH, public domain; решта — Rawpixel, CC0. Фото змінені (кадрування, стиснення).</p>
 </details></div></footer>
@@ -358,8 +366,23 @@ document.querySelectorAll('[data-lb]').forEach(a=>a.onclick=e=>{
 lb.onclick=()=>lb.classList.remove('on');
 addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
 /* ===== Адмінка ===== */
+// Кнопку «Адмінка» бачить лише той, хто вже увійшов: сесія Supabase перевіряється при кожному заході.
+async function admUI(){
+  const na=$('#navadm'),fa=$('#ftadm'),bd=$('#nbd');
+  const show=x=>{if(na)na.hidden=!x;if(fa)fa.hidden=!x};
+  if(!sb){show(true);if(bd)bd.textContent='';return}          // демо-режим: показуємо як раніше
+  let on=false;
+  try{const s=await sb.auth.getSession();on=!!(s&&s.data.session)}catch(e){}
+  show(on);
+  if(!on){if(bd)bd.textContent='';return}
+  try{
+    const r=await sb.from('bookings').select('id',{count:'exact',head:true}).eq('status','new');
+    if(bd)bd.textContent=!r.error&&r.count?' '+r.count:'';
+  }catch(e){}
+}
 function route(){const a=location.hash==='#admin';$('#admin').style.display=a?'block':'none';$('#pub').style.display=a?'none':'block';if(a)adm()}
 addEventListener('hashchange',route);route();
+admUI();if(sb)sb.auth.onAuthStateChange(()=>admUI());
 async function adm(){
   const box=$('#ab');
   if(sb){const s=await sb.auth.getSession();if(!s.data.session)return login(box)}
@@ -398,6 +421,7 @@ async function render(box){
       await render(box);
     }catch(e){alert('Не вдалося оновити запис: '+(e.message||e))}
   });
+  admUI();
 }
 setInterval(()=>{if(location.hash==='#admin'&&$('#fd'))render($('#ab')).catch(()=>{})},30000);
 </script></body></html>
