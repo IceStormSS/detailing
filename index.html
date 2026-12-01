@@ -306,6 +306,7 @@ const C={
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sb=(C.SB_URL&&window.supabase)?supabase.createClient(C.SB_URL,C.SB_KEY):null;
+const NOSDK=!!C.SB_URL&&!sb;   // ключі є, але бібліотека Supabase не завантажилась: писати в localStorage не можна — заявка загубиться
 const LS='wash_bookings';
 const ls=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}};
 const lsSave=a=>{try{localStorage.setItem(LS,JSON.stringify(a))}catch(e){}};
@@ -318,7 +319,7 @@ const API={
     }
     return ls().filter(b=>b.date===d&&b.status!=='cancelled').map(b=>b.time);
   },
-  async add(b){if(sb){const r=await sb.from('bookings').insert(b);if(r.error)throw r.error}else{const a=ls();a.push({...b,id:Date.now(),status:'new'});lsSave(a)}},
+  async add(b){if(sb){const r=await sb.from('bookings').insert(b);if(r.error)throw r.error}else if(NOSDK){throw new Error('nosdk')}else{const a=ls();a.push({...b,id:Date.now(),status:'new'});lsSave(a)}},
   async list(){if(sb){const r=await sb.from('bookings').select('*').order('date').order('time');if(r.error)throw r.error;return r.data||[]}return ls().sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time))},
   async upd(id,s){if(sb){const r=await sb.from('bookings').update({status:s}).eq('id',id);if(r.error)throw r.error}else lsSave(ls().map(b=>b.id==id?{...b,status:s}:b))},
   async del(id){if(sb){const r=await sb.from('bookings').delete().eq('id',id);if(r.error)throw r.error}else lsSave(ls().filter(b=>b.id!=id))}
@@ -355,7 +356,7 @@ $('#bf').onsubmit=async e=>{
     e.target.reset();dt.value=dt.min;slots();
   }catch(err){
     console.warn('booking:',err);
-    bad(sb?'Не вдалося записатись. Можливо, час уже зайнятий — оновіть слоти.':'Не вдалося записатись. Зателефонуйте нам.');
+    bad(NOSDK?'Не вдалося завантажити форму запису. Оновіть сторінку або зателефонуйте нам.':(sb?'Не вдалося записатись. Можливо, час уже зайнятий — оновіть слоти.':'Не вдалося записатись. Зателефонуйте нам.'));
   }finally{go.disabled=false;go.textContent='Підтвердити запис'}
 };
 /* ===== Галерея / лайтбокс ===== */
@@ -370,7 +371,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
 async function admUI(){
   const na=$('#navadm'),fa=$('#ftadm'),bd=$('#nbd');
   const show=x=>{if(na)na.hidden=!x;if(fa)fa.hidden=!x};
-  if(!sb){show(true);if(bd)bd.textContent='';return}          // демо-режим: показуємо як раніше
+  if(!sb){show(!NOSDK);if(bd)bd.textContent='';return}
   let on=false;
   try{const s=await sb.auth.getSession();on=!!(s&&s.data.session)}catch(e){}
   show(on);
@@ -385,6 +386,7 @@ addEventListener('hashchange',route);route();
 admUI();if(sb)sb.auth.onAuthStateChange(()=>admUI());
 async function adm(){
   const box=$('#ab');
+  if(NOSDK){box.innerHTML='<h3>Немає зв’язку з базою</h3><p class="msg er">Бібліотека Supabase не завантажилась. Оновіть сторінку або перевірте інтернет.</p>';return}
   if(sb){const s=await sb.auth.getSession();if(!s.data.session)return login(box)}
   else if(sessionStorage.getItem('a')!=='1')return login(box);
   try{await render(box)}
